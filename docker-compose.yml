@@ -1,0 +1,88 @@
+services:
+  datalink-meta-mysql:
+    image: mysql:8.0
+    container_name: datalink-meta-mysql
+    restart: unless-stopped
+    platform: linux/arm64/v8
+    ports:
+      - "5306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: datalink
+      MYSQL_USER: datalink
+      MYSQL_PASSWORD: datalink123
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=caching_sha2_password
+    volumes:
+      - datalink-meta-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  datalink-sample-mysql:
+    image: mysql:8.0
+    container_name: datalink-sample-mysql
+    restart: unless-stopped
+    platform: linux/arm64/v8
+    ports:
+      - "5307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: sample123
+      MYSQL_DATABASE: shop
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app123
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - datalink-sample-data:/var/lib/mysql
+      - ./sample-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-psample123"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  datalink-sample-pg:
+    image: postgres:16-alpine
+    container_name: datalink-sample-pg
+    restart: unless-stopped
+    platform: linux/arm64/v8
+    ports:
+      - "5532:5432"
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pg123
+      TZ: Asia/Shanghai
+    volumes:
+      - datalink-sample-pg-data:/var/lib/postgresql/data
+      - ./sample-pg-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  datalink-redis:
+    image: redis:7-alpine
+    container_name: datalink-redis
+    restart: unless-stopped
+    platform: linux/arm64/v8
+    ports:
+      - "5379:6379"
+    command: ["redis-server", "--requirepass", "redis123"]
+    volumes:
+      - datalink-redis-data:/data
+
+volumes:
+  datalink-meta-data:
+  datalink-sample-data:
+  datalink-sample-pg-data:
+  datalink-redis-data:

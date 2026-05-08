@@ -1,0 +1,12 @@
+target/
+logs/
+*.log
+*.log.gz
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+HELP.md
+build/
+out/

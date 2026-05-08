@@ -1,0 +1,27 @@
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 平台运行产物
+backend/logs/
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# 本地配置 / 密钥（防误推）
+backend/src/main/resources/application-local.yml
+backend/src/main/resources/application-prod.yml
+*.env
+*.env.local
+
+# Docker volume 数据（一般不会进 git，但 doublecheck）
+sample-init/data/
+sample-pg-init/data/
